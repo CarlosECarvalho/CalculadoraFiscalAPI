@@ -1,51 +1,57 @@
-# Calculadora Fiscal API
-Este projeto foi desenvolvido para modernizar o cálculo de tributos no cenário da nova Reforma Tributária brasileira. A proposta é transformar o conhecimento adquirido em anos de manutenção de sistemas legados em uma solução escalável, precisa e isolada em .NET 8.
+# Calculadora Fiscal API (Reforma Tributária) 🚀
 
-O objetivo central é resolver a complexidade da transição para o modelo de IBS (Estadual/Municipal) e CBS (Federal), onde o imposto passa a ser calculado no destino (local de entrega).
+Este projeto foi desenvolvido para modernizar o cálculo de tributos no cenário da nova Reforma Tributária brasileira. A proposta é transformar o conhecimento adquirido em anos de manutenção de sistemas legados em uma solução escalável, precisa e totalmente containerizada.
 
-**Fluxo de Funcionamento (Diagrama de Processo)**
-``` mermaid Snippet de código
+O objetivo central é resolver a complexidade da transição para o modelo de **IBS (Estadual/Municipal)** e **CBS (Federal)**, onde o imposto passa a ser calculado no destino.
 
+> **Status do Projeto:** 🏗️ Fase 1 - Fundação, Arquitetura e Orquestração concluídas.
+
+---
+
+## 📊 Fluxo de Funcionamento (Lógica de Negócio)
+
+```mermaid
 graph TD
     Start([Início]) --> Input[Receber JSON com Dados]
     Input --> Validate{Validação de Dados}
     Validate -- Inválido --> Error[Retorna Erro 400]
-    Validate -- Válido --> DB[(Banco de Dados)]
+    Validate -- Válido --> DB[(PostgreSQL)]
     DB --> Map[Mapeia Alíquotas]
     Map --> Calc[Motor de Cálculo]
     Calc --> Format[Gera Detalhamento Analítico]
     Format --> End([Retorno JSON 200])
 
-    subgraph "Camada de Negócio"
+    subgraph "Camada de Negócio (Service Layer)"
     Map
     Calc
     end
 ```
 Nota: O diagrama acima utiliza Mermaid. O GitHub renderiza este bloco automaticamente como um gráfico visual.
 
-# Engenharia de Requisitos #
+# Arquitetura e Orquestração
+A solução foi desenhada para ser agnóstica de ambiente. Utilizamos Docker Compose para garantir que a API e o banco de dados subam com as mesmas configurações em qualquer máquina.
 
-## 1. Mapeamento de Stakeholders e Dores ##
+## Diferenciais Técnicos:
+### Isolamento: A API e o PostgreSQL rodam em containers distintos.
 
-**Gestores Fiscais e Contábeis:** Sofrem com o risco de multas devido à volatilidade das alíquotas na transição.
+### Networking: Comunicação via rede interna do Docker (Bridge).
 
-**Desenvolvedores de ERPs Legados:** Precisam de um motor de cálculo externo para evitar o "passivo técnico" de reescrever sistemas antigos (VB6/C++).
+### Segurança: Gerenciamento de segredos via variáveis de ambiente (.env).
 
-**Empresas (Proprietários):** Necessitam de clareza sobre o impacto da reforma nos custos operacionais.
+## Stack Tecnológica
+* **Runtime:** .NET 10 (Bleeding Edge) com Minimal APIs.
+  
+* **Linguagem:** C# 14.
+  
+* **Banco de Dados:** PostgreSQL 17.
+  
+* **Persistência:** Entity Framework Core.
+  
+* **Documentação:** Swagger UI (especificação OpenAPI 3.0).
+  
+* **Containers:** Docker & Docker Compose.
 
-## 2. Histórias de Usuário (User Stories) ##
-**Story:** "Como um Analista Fiscal, eu quero informar o CNPJ do emitente/destinatário, o NCM do item e o CEP de entrega para que o sistema calcule a previsão de IBS e CBS, garantindo que o faturamento esteja em conformidade com o princípio do destino."
-
-## 3. Critérios de Aceite (MVP - Happy Path) ##
-* O sistema deve validar se o NCM informado possui 8 dígitos.
-
-* O sistema deve realizar o "de-para" do CEP para identificar a UF e o Município de destino.
-
-* O cálculo deve ser baseado na combinação: NCM + Destino + cClassTrib.
-
-* O retorno deve ser analítico, separando claramente as parcelas de CBS, IBS-UF e IBS-Municipal.
-
-# Especificações do Sistema
+# Requisitos e Critérios de Aceite (MVP)
 ## Requisitos Funcionais (RF) ##
 * **RF01:** A API deve calcular os tributos previstos (IBS e CBS) de uma operação.
 
@@ -53,20 +59,28 @@ Nota: O diagrama acima utiliza Mermaid. O GitHub renderiza este bloco automatica
 
 * **RF03:** A API deve calcular a base tributária considerando Frete e Outras Despesas.
 
-## Requisitos Não Funcionais (RNF) ##
-* **Stack:** Desenvolvimento em .NET 8 utilizando Minimal APIs.
+## Requisitos Não Funcionais (RNF)
+* **Precisão:** Uso de tipos decimal (4 casas) para evitar erros de arredondamento fiscal.
 
-* **Persistência:** Banco de dados relacional (PostgreSQL/MySQL) com Entity Framework Core.
+* **Performance:** Uso de Records imutáveis e Injeção de Dependência nativa.
 
-* **Ambiente:** Totalmente containerizado com Docker.
+# Como Executar o Projeto
+Você não precisa de nada instalado na sua máquina, exceto o Docker Desktop.
 
-* **Precisão:** Uso de tipos decimal (4 casas) para evitar erros de arredondamento em cálculos fiscais.
+* Clone o repositório:
 
-# Tecnologias Utilizadas
-* **Linguagem:** C# (.NET 8)
+* Bash
 
-* **Infra:** Docker & Docker Compose
+```git clone [https://github.com/seu-usuario/CalculadoraFiscalAPI.git](https://github.com/seu-usuario/CalculadoraFiscalAPI.git)```
+```cd CalculadoraFiscalAPI```
+Configure o Ambiente: Crie um arquivo .env na raiz do projeto (use o .env.example como base):
 
-* **Documentação:** Swagger (OpenAPI)
+* Bash
 
-* **Diagramação:** Mermaid.js
+```cp .env.example .env``
+Suba a Orquestração:
+
+* Bash
+
+```docker-compose up -d --build```
+Acesse a API: A documentação interativa (Swagger) estará disponível em: http://localhost:5007/swagger

@@ -1,0 +1,16 @@
+@CalculadoraFiscalAPI_HostAddress = http://localhost:5007
+
+### Testar Status da API
+GET {{CalculadoraFiscalAPI_HostAddress}}/status
+Accept: application/json
+
+### Testar Cálculo de Tributos (Reforma Tributária)
+POST {{CalculadoraFiscalAPI_HostAddress}}/calcular-tributos
+Content-Type: application/json
+
+{
+  "ncm": "1234.56.78",
+  "valorItem": 100.00,
+  "ufDestino": "SP",
+  "valorFrete": 10.00
+}
