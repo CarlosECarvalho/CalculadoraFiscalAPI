@@ -52,3 +52,12 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Segredos e Configurações Locais
+.env
+/.vs/CalculadoraFiscalAPI/copilot-chat/d3088e60/sessions
+/.vs/CalculadoraFiscalAPI/CopilotIndices/18.0.981.45449
+/.vs/CalculadoraFiscalAPI/CopilotIndices/18.0.988.22099
+/.vs/CalculadoraFiscalAPI
+/.vs
+/CalculadoraFiscalAPI/.vs
